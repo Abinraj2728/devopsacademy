@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Editor from '@monaco-editor/react';
 import TutorPanel from './TutorPanel';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -28,6 +28,11 @@ export default function LessonEngine({ lessonsData }) {
   const [htmlPreview, setHtmlPreview] = useState("");
   const [showCompletion, setShowCompletion] = useState(false);
   const editorRef = useRef(null);
+  const [box, setBox] = useState(null);
+
+  useEffect(() => {
+    setBox(new ClientBox());
+  }, []);
 
   // Style for progress line
   const progressStyle = {
@@ -53,11 +58,18 @@ export default function LessonEngine({ lessonsData }) {
     setLessonsCompleted(prev => {
       const next = new Set(prev);
       next.add(id);
-      try { localStorage.setItem('devops_lessons', JSON.stringify(Array.from(next))); } catch (e) {}
+      try {
+        localStorage.setItem('devops_lessons', JSON.stringify(Array.from(next)));
+        localStorage.setItem('devops_lessons_completed', JSON.stringify(Array.from(next)));
+      } catch (e) {}
       return next;
     });
     updateProgress(id, true); // Update user-specific progress
-    setXp(prev => prev + 50); // Award 50 XP per lesson
+    setXp(prev => {
+      const nextXp = prev + 50;
+      try { localStorage.setItem('devops_xp', nextXp.toString()); } catch (e) {}
+      return nextXp;
+    });
   }, [id]);
 
   // Get next lesson
@@ -83,6 +95,8 @@ export default function LessonEngine({ lessonsData }) {
     lesson.language === "csharp";
 
   const handleRunCode = async () => {
+    if (!box) return;
+
     setIsRunning(true);
     setOutput("Running...");
 

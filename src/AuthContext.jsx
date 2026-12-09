@@ -1,6 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 
-// Auth context default values
 const AuthContextDefault = {
   isLoggedIn: false,
   username: '',
@@ -12,17 +11,13 @@ const AuthContextDefault = {
 
 const AuthContext = createContext(AuthContextDefault);
 
-export default AuthContext;
-
 export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [username, setUsername] = useState('');
   const [userProgress, setUserProgress] = useState({});
-  const [storageKey, setStorageKey] = useState('');
 
-  // Initialize with persisted data on mount
   useEffect(() => {
     const savedUser = localStorage.getItem('devops_user');
     const savedProgress = localStorage.getItem('devops_progress');
@@ -77,3 +72,6 @@ export const useProgress = () => {
   const { userProgress, updateProgress } = useAuth();
   return { userProgress, updateProgress };
 };
+
+export { AuthContext };
+export default AuthProvider;

@@ -1,13 +1,16 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 
 export default function Login() {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const { isLoggedIn, username, login, logout } = useAuth();
+  const navigate = useNavigate();
 
   if (isLoggedIn) {
-    return null; // Already logged in, render nothing
+    navigate('/', { replace: true });
+    return null; // Already logged in, redirect to home
   }
 
   const handleSubmit = (e) => {
@@ -102,7 +105,17 @@ export default function Login() {
           fontSize: '0.875rem',
           color: 'var(--text-muted)'
         }}>
-          <a href="#/" style={{ color: 'var(--accent)', textDecoration: 'none' }}>Continue as Guest</a>
+          <button onClick={() => login('Guest')} style={{
+            background: 'none',
+            border: 'none',
+            color: 'var(--accent)',
+            cursor: 'pointer',
+            textDecoration: 'underline',
+            fontSize: '0.875rem',
+            padding: 0
+          }}>
+            Continue as Guest
+          </button>
         </p>
       </div>
     </div>

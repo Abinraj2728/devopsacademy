@@ -1,17 +1,18 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useProgress } from './AuthContext';
+import { useAuth, useProgress } from './AuthContext';
 import Navbar from './components/Navbar';
 
 export default function Home() {
   const navigate = useNavigate();
-  const navRef = useRef(null);
-  const { userProgress, updateProgress } = useProgress();
+  const { userProgress } = useProgress();
+  const { username } = useAuth();
 
-  const [streak, setStreak] = useState(7);
-  const [xp, setXp] = useState(1240);
-  const [lessonsCompleted, setLessonsCompleted] = useState(
-    userProgress ? Object.keys(userProgress).length : 23
-  );
+  const [xp, setXp] = useState(() => {
+    try { return parseInt(localStorage.getItem('devops_xp') || '0'); } catch { return 0; }
+  });
+  const lessonsCompleted = userProgress ? Object.keys(userProgress).length : 0;
+  const streak = lessonsCompleted > 0 ? lessonsCompleted : 0;
 
   return (
     <div style={{ minHeight: '100vh' }}>
@@ -21,23 +22,23 @@ export default function Home() {
         <div style={{ display: 'flex', gap: '2rem', alignItems: 'center', marginBottom: '2rem' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             <h1 style={{ fontSize: '2.25rem', fontWeight: 600, color: 'var(--text-main)', margin: 0 }}>
-              Hi, Abinraj 👋
+              Hi, {username || 'Student'} 👋
             </h1>
             <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '1rem' }}>
               Keep your streak alive and pick up right where you left off.
             </p>
           </div>
-          <nav style={{
+          <button onClick={() => navigate('/')} style={{
             background: 'none',
             border: 'none',
             padding: 0,
             color: 'var(--text-muted)',
             cursor: 'pointer',
             fontSize: '1rem',
-            '&:hover': { color: 'var(--accent)' }
+            fontWeight: 500
           }}>
-            <span>Dashboard</span>
-          </nav>
+            Dashboard ▸
+          </button>
         </div>
 
         {/* Stats Grid - Flexbox instead of CSS Grid */}
@@ -60,7 +61,7 @@ export default function Home() {
             boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
           }}>
             <div style={{ fontSize: '3rem', marginBottom: '0.5rem', color: 'var(--accent)' }}>&nbsp;</div>
-            <div style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--text-main)' }}>1240</div>
+            <div style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--text-main)' }}>{xp}</div>
             <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Total XP</div>
           </div>
 
@@ -76,7 +77,7 @@ export default function Home() {
             boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
           }}>
             <div style={{ fontSize: '3rem', marginBottom: '0.5rem', color: '#f59e0b' }}>&nbsp;</div>
-            <div style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--text-main)' }}>7</div>
+            <div style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--text-main)' }}>{streak}</div>
             <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Day Streak</div>
           </div>
 
@@ -92,7 +93,7 @@ export default function Home() {
             boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
           }}>
             <div style={{ fontSize: '3rem', marginBottom: '0.5rem', color: 'var(--success)' }}>&nbsp;</div>
-            <div style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--text-main)' }}>23</div>
+            <div style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--text-main)' }}>{lessonsCompleted}</div>
             <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Lessons</div>
           </div>
 
@@ -105,11 +106,12 @@ export default function Home() {
             borderRadius: '12px',
             padding: '1.5rem',
             textAlign: 'center',
-            boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
-          }}>
-            <div style={{ fontSize: '3rem', marginBottom: '0.5rem', color: 'var(--accent)' }}>&nbsp;</div>
+            boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
+            cursor: 'pointer'
+          }} onClick={() => navigate('/certificates')}>
+            <div style={{ fontSize: '3rem', marginBottom: '0.5rem', color: 'var(--success)' }}>&nbsp;</div>
             <div style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--text-main)' }}>View</div>
-            <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }} style={{ color: 'var(--text-muted)' }}>Certificates</div>
+            <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Certificates</div>
           </div>
         </div>
 
