@@ -1,75 +1,145 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { lessonsData } from './lessons';
-import { useState } from 'react';
+import { useProgress } from './AuthContext';
+import Navbar from './components/Navbar';
 
 export default function CourseLayout() {
   const navigate = useNavigate();
   const { language } = useParams(); // e.g., 'python'
+  const { userProgress, updateProgress } = useProgress();
   const [activeLesson, setActiveLesson] = useState(null);
+  const [completedLessons, setCompletedLessons] = useState(
+    userProgress ? new Set(Object.keys(userProgress).filter(k => userProgress[k])) : new Set()
+  );
 
-  // Filter lessons by language (e.g., all python lessons)
+  // Filter lessons by language
   const courseLessons = Object.values(lessonsData).filter(l => l.language === language);
 
+  // Mark a lesson as completed (user-specific progress)
+  const markLessonCompleted = (lessonId) => {
+    setCompletedLessons(prev => {
+      const next = new Set(prev);
+      next.add(lessonId);
+      return next;
+    });
+    // Save to user-specific localStorage
+    updateProgress(lessonId, true);
+    // Also save course-specific localStorage as backup
+    try {
+      localStorage.setItem(`course_${language}_completed`, JSON.stringify(Array.from(next)));
+    } catch (e) {}
+  };
+
   return (
-    <div style={{ fontFamily: 'Segoe UI, sans-serif', minHeight: '100vh', backgroundColor: '#fff' }}>
-      
-      {/* TOP BAR */}
-      <nav style={{ display: 'flex', alignItems: 'center', padding: '10px 20px', backgroundColor: '#1e293b', color: 'white', borderBottom: '1px solid #334155' }}>
-        <h1 style={{ margin: 0, fontSize: '20px', color: '#38bdf8', cursor: 'pointer' }} onClick={() => navigate('/')}>DevOps Academy</h1>
-        <span style={{ marginLeft: '20px', fontSize: '14px' }}>{language.toUpperCase()} TUTORIAL</span>
-      </nav>
+    <div style={{ minHeight: '100vh' }}>
+      <Navbar />
 
-      <div style={{ display: 'flex' }}>
-        
-        {/* LEFT SIDEBAR */}
-        <div style={{ width: '250px', backgroundColor: '#f1f5f9', height: 'calc(100vh - 50px)', overflowY: 'auto', borderRight: '1px solid #e2e8f0', padding: '20px 0' }}>
-          <h3 style={{ padding: '0 20px', fontSize: '14px', color: '#64748b', textTransform: 'uppercase', marginBottom: '10px' }}>{language} Tutorial</h3>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-            {courseLessons.length > 0 ? courseLessons.map(lesson => (
-              <li 
-                key={lesson.id} 
-                onClick={() => setActiveLesson(lesson)}
-                style={{ 
-                  padding: '10px 20px', 
-                  cursor: 'pointer', 
-                  backgroundColor: activeLesson?.id === lesson.id ? '#e2e8f0' : 'transparent',
-                  borderLeft: activeLesson?.id === lesson.id ? '4px solid #04AA6D' : '4px solid transparent',
-                  fontSize: '15px'
-                }}
-              >
-                {lesson.title}
-              </li>
-            )) : <li style={{ padding: '10px 20px', color: '#94a3b8' }}>No lessons yet.</li>}
-          </ul>
-        </div>
+      <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem' }}>
+        <nav style={{
+          display: 'flex',
+          alignItems: 'center',
+          padding: '1rem 2rem',
+          backgroundColor: 'var(--bg-card)',
+          borderBottom: '1px solid var(--border)',
+          marginBottom: '2rem'
+        }}>
+          <h1 style={{ margin: 0, fontSize: '1.25rem', color: 'var(--accent)', cursor: 'pointer' }} onClick={() => navigate('/')}>DevOps Academy</h1>
+          <span style={{ marginLeft: '1rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>{language.toUpperCase()} Tutorial</span>
+        </nav>
 
-        {/* MAIN CONTENT AREA */}
-        <div style={{ flex: 1, padding: '40px 60px', height: 'calc(100vh - 50px)', overflowY: 'auto' }}>
-          {activeLesson ? (
-            <div>
-              <h1 style={{ fontSize: '36px', color: '#111', marginBottom: '20px' }}>{activeLesson.title}</h1>
-              <div style={{ backgroundColor: '#e6f4ea', padding: '20px', borderRadius: '8px', marginBottom: '30px', borderLeft: '5px solid #04AA6D' }}>
-                <p style={{ margin: 0, fontSize: '18px', color: '#1e293b', lineHeight: '1.6' }}>{activeLesson.explanation}</p>
+        <div style={{ display: 'flex', gap: '2rem' }}>
+          {/* LEFT SIDEBAR */}
+          <div style={{
+            flex: '0 0 240px',
+            backgroundColor: 'var(--bg-card)',
+            borderRight: '1px solid var(--border)',
+            height: 'calc(100vh - 50px)',
+            overflowY: 'auto',
+            padding: '1.5rem 0'
+          }}>
+            <h3 style={{ padding: '0 1rem', fontSize: '0.875rem', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '1rem' }}>
+              {language} Tutorial
+            </h3>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+              {courseLessons.length > 0 ? courseLessons.map(lesson => (
+                <li
+                  key={lesson.id}
+                  onClick={() => {
+                    setActiveLesson(lesson);
+                    markLessonCompleted(lesson.id);
+                  }}
+                  style={{
+                    padding: '0.75rem 1rem',
+                    cursor: 'pointer',
+                    backgroundColor: completedLessons.has(lesson.id) ? 'rgba(34, 197, 94, 0.1)' : 'transparent',
+                    borderLeft: completedLessons.has(lesson.id) ? '3px solid var(--success)' : '3px solid transparent',
+                    fontSize: '0.875rem',
+                    color: completedLessons.has(lesson.id) ? 'var(--text-main)' : 'var(--text-muted)',
+                    marginBottom: '4px',
+                    borderRadius: '4px'
+                  }}>
+                    {lesson.title}
+                  </li>
+              )) : <li style={{ padding: '0.75rem 1rem', color: 'var(--text-muted)' }}>No lessons yet.</li>}
+            </ul>
+          </div>
+
+          {/* MAIN CONTENT AREA */}
+          <div style={{
+            flex: 1,
+            padding: '2rem',
+            height: 'calc(100vh - 50px)',
+            overflowY: 'auto'
+          }}>
+            {activeLesson ? (
+              <div>
+                <h1 style={{ fontSize: '2rem', color: 'var(--text-main)', marginBottom: '1.5rem' }}>
+                  {activeLesson.title}
+                </h1>
+                <div style={{
+                  backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                  border: '1px solid var(--success)',
+                  borderRadius: '8px',
+                  padding: '1.5rem',
+                  marginBottom: '2rem'
+                }}>
+                  <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-main)', lineHeight: '1.5' }}>
+                    {activeLesson.explanation}
+                  </p>
+                </div>
+
+                <h3 style={{ fontSize: '1.25rem', color: 'var(--text-main)', marginBottom: '1rem' }}>Interactive Exercise</h3>
+                <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
+                  Ready to try it yourself? Click below to open the live code editor.
+                </p>
+
+                <button
+                  onClick={() => navigate(`/lesson/${activeLesson.id}`)}
+                  style={{
+                    width: '100%',
+                    padding: '1rem',
+                    backgroundColor: 'var(--accent)',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '10px',
+                    fontSize: '1rem',
+                    fontWeight: 500,
+                    cursor: 'pointer'
+                  }} onMouseOver="this.style.backgroundColor='var(--accent-hover)'" onMouseOut="this.style.backgroundColor='var(--accent)'" >
+                  Start Coding Exercise ►
+                </button>
               </div>
-              
-              <h3 style={{ fontSize: '24px', color: '#111', marginBottom: '15px' }}>Interactive Exercise</h3>
-              <p style={{ fontSize: '16px', color: '#475569', marginBottom: '20px' }}>Ready to try it yourself? Click below to open the live code editor.</p>
-              
-              <button 
-                onClick={() => navigate(`/lesson/${activeLesson.id}`)}
-                style={{ padding: '12px 24px', backgroundColor: '#04AA6D', color: 'white', border: 'none', borderRadius: '6px', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer' }}
-              >
-                Start Coding Exercise &gt;
-              </button>
-            </div>
-          ) : (
-            <div style={{ textAlign: 'center', marginTop: '100px', color: '#94a3b8' }}>
-              <h2>Select a lesson from the sidebar to begin.</h2>
-            </div>
-          )}
+            ) : (
+              <div style={{ textAlign: 'center', marginTop: '3rem', color: 'var(--text-muted)' }}>
+                <h2>Select a lesson from the sidebar to begin.</h2>
+                <p style={{ margin: '1rem 0 0 0', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+                  Use the sidebar to navigate through {language} tutorials
+                </p>
+              </div>
+            )}
+          </div>
         </div>
-
-      </div>
+      </main>
     </div>
   );
 }

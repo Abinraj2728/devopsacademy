@@ -1,73 +1,207 @@
 import { useNavigate } from 'react-router-dom';
+import { useProgress } from './AuthContext';
+import Navbar from './components/Navbar';
 
 export default function Home() {
   const navigate = useNavigate();
+  const navRef = useRef(null);
+  const { userProgress, updateProgress } = useProgress();
+
+  const [streak, setStreak] = useState(7);
+  const [xp, setXp] = useState(1240);
+  const [lessonsCompleted, setLessonsCompleted] = useState(
+    userProgress ? Object.keys(userProgress).length : 23
+  );
 
   return (
-    <div style={{ fontFamily: 'Segoe UI, sans-serif', minHeight: '100vh', backgroundColor: '#0f172a', color: 'white' }}>
-      
-      {/* 1. TOP NAVIGATION BAR */}
-      <nav style={{ display: 'flex', alignItems: 'center', padding: '10px 20px', backgroundColor: '#1e293b', borderBottom: '1px solid #334155', gap: '20px' }}>
-        <h1 style={{ margin: 0, fontSize: '20px', color: '#38bdf8', cursor: 'pointer' }} onClick={() => navigate('/')}>DevOps Academy</h1>
-        <div style={{ display: 'flex', gap: '15px', fontSize: '14px' }}>
-          <span style={{ cursor: 'pointer', fontWeight: 'bold' }} onClick={() => navigate('/roadmap')}>Roadmap</span>
-          <span style={{ cursor: 'pointer', color: '#94a3b8' }}>Tutorials</span>
-          <span style={{ cursor: 'pointer', color: '#94a3b8' }}>Exercises</span>
-          <span style={{ cursor: 'pointer', color: '#94a3b8' }}>Certificates</span>
-        </div>
-      </nav>
+    <div style={{ minHeight: '100vh' }}>
+      <Navbar />
 
-      {/* 2. DASHBOARD CONTENT */}
-      <div style={{ maxWidth: '1000px', margin: '40px auto', padding: '0 20px' }}>
-        
-        <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '40px' }}>
-          <h1 style={{ fontSize: '48px', margin: 0 }}>Hi, Abinraj 👋</h1>
-        </div>
-        <p style={{ fontSize: '20px', color: '#94a3b8', marginBottom: '40px' }}>
-          Keep your streak alive and pick up right where you left off.
-        </p>
-
-        <div style={{ display: 'flex', gap: '20px', marginBottom: '40px' }}>
-          <button onClick={() => navigate('/roadmap')} style={{ padding: '12px 24px', backgroundColor: '#04AA6D', color: 'white', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px' }}>
-            Continue Learning
-          </button>
-          <button onClick={() => navigate('/roadmap')} style={{ padding: '12px 24px', backgroundColor: 'transparent', color: '#38bdf8', border: '1px solid #38bdf8', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px' }}>
-            All Tutorials &gt;
-          </button>
+      <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem' }}>
+        <div style={{ display: 'flex', gap: '2rem', alignItems: 'center', marginBottom: '2rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <h1 style={{ fontSize: '2.25rem', fontWeight: 600, color: 'var(--text-main)', margin: 0 }}>
+              Hi, Abinraj 👋
+            </h1>
+            <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '1rem' }}>
+              Keep your streak alive and pick up right where you left off.
+            </p>
+          </div>
+          <nav style={{
+            background: 'none',
+            border: 'none',
+            padding: 0,
+            color: 'var(--text-muted)',
+            cursor: 'pointer',
+            fontSize: '1rem',
+            '&:hover': { color: 'var(--accent)' }
+          }}>
+            <span>Dashboard</span>
+          </nav>
         </div>
 
-        {/* Stats Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px', marginBottom: '40px' }}>
-          {[
-            { label: 'Total XP', value: '0', icon: '⚡' },
-            { label: 'Day Streak', value: '1', icon: '🔥' },
-            { label: 'Weekly League', value: 'Join', icon: '🏆' },
-            { label: 'Certificates', value: 'View', icon: '📜' }
-          ].map((stat, i) => (
-            <div key={i} style={{ backgroundColor: '#1e293b', padding: '20px', borderRadius: '12px', textAlign: 'center', border: '1px solid #334155' }}>
-              <div style={{ fontSize: '32px', marginBottom: '10px' }}>{stat.icon}</div>
-              <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#38bdf8' }}>{stat.value}</div>
-              <div style={{ fontSize: '14px', color: '#94a3b8', marginTop: '5px' }}>{stat.label}</div>
-            </div>
-          ))}
+        {/* Stats Grid - Flexbox instead of CSS Grid */}
+        <div style={{
+          display: 'flex',
+          gap: '1.5rem',
+          margin: '2rem 0',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between'
+        }}>
+          {/* Total XP Card */}
+          <div style={{
+            flex: '1 1 200px',
+            minWidth: '200px',
+            backgroundColor: 'var(--bg-card)',
+            border: '1px solid var(--border)',
+            borderRadius: '12px',
+            padding: '1.5rem',
+            textAlign: 'center',
+            boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
+          }}>
+            <div style={{ fontSize: '3rem', marginBottom: '0.5rem', color: 'var(--accent)' }}>&nbsp;</div>
+            <div style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--text-main)' }}>1240</div>
+            <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Total XP</div>
+          </div>
+
+          {/* Day Streak Card */}
+          <div style={{
+            flex: '1 1 200px',
+            minWidth: '200px',
+            backgroundColor: 'var(--bg-card)',
+            border: '1px solid var(--border)',
+            borderRadius: '12px',
+            padding: '1.5rem',
+            textAlign: 'center',
+            boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
+          }}>
+            <div style={{ fontSize: '3rem', marginBottom: '0.5rem', color: '#f59e0b' }}>&nbsp;</div>
+            <div style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--text-main)' }}>7</div>
+            <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Day Streak</div>
+          </div>
+
+          {/* Lessons Completed Card */}
+          <div style={{
+            flex: '1 1 200px',
+            minWidth: '200px',
+            backgroundColor: 'var(--bg-card)',
+            border: '1px solid var(--border)',
+            borderRadius: '12px',
+            padding: '1.5rem',
+            textAlign: 'center',
+            boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
+          }}>
+            <div style={{ fontSize: '3rem', marginBottom: '0.5rem', color: 'var(--success)' }}>&nbsp;</div>
+            <div style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--text-main)' }}>23</div>
+            <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Lessons</div>
+          </div>
+
+          {/* Certification Card */}
+          <div style={{
+            flex: '1 1 200px',
+            minWidth: '200px',
+            backgroundColor: 'var(--bg-card)',
+            border: '1px solid var(--border)',
+            borderRadius: '12px',
+            padding: '1.5rem',
+            textAlign: 'center',
+            boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
+          }}>
+            <div style={{ fontSize: '3rem', marginBottom: '0.5rem', color: 'var(--accent)' }}>&nbsp;</div>
+            <div style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--text-main)' }}>View</div>
+            <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }} style={{ color: 'var(--text-muted)' }}>Certificates</div>
+          </div>
         </div>
 
         {/* Action Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px' }}>
-          {[
-            { title: 'Spaces', desc: 'Build & host', icon: '💻' },
-            { title: 'Challenges', desc: 'Test your skills', icon: '🎯' },
-            { title: 'Certificates', desc: 'Get certified', icon: '🎓' }
-          ].map((card, i) => (
-            <div key={i} style={{ backgroundColor: '#1e293b', padding: '25px', borderRadius: '12px', border: '1px solid #334155', cursor: 'pointer' }}>
-              <div style={{ fontSize: '32px', marginBottom: '15px' }}>{card.icon}</div>
-              <h3 style={{ margin: '0 0 5px 0', fontSize: '18px' }}>{card.title}</h3>
-              <p style={{ margin: 0, color: '#94a3b8', fontSize: '14px' }}>{card.desc}</p>
-            </div>
-          ))}
+        <div style={{
+          display: 'flex',
+          gap: '1.5rem',
+          marginTop: '2rem',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between'
+        }}>
+          <button style={{
+            flex: '1 1 300px',
+            padding: '1rem 1.5rem',
+            backgroundColor: 'var(--accent)',
+            color: 'white',
+            border: 'none',
+            borderRadius: '10px',
+            fontSize: '1rem',
+            fontWeight: 500,
+            cursor: 'pointer',
+            textAlign: 'center',
+            textDecoration: 'none',
+            transition: 'background-color 0.2s'
+          }} onMouseOver="this.style.backgroundColor='var(--accent-hover)'" onMouseOut="this.style.backgroundColor='var(--accent)'" onClick={() => navigate('/roadmap')}>
+            Continue Learning
+          </button>
+
+          <button style={{
+            flex: '1 1 300px',
+            padding: '1rem 1.5rem',
+            backgroundColor: 'transparent',
+            color: 'var(--accent)',
+            border: '1px solid var(--accent)',
+            borderRadius: '10px',
+            fontSize: '1rem',
+            fontWeight: 500,
+            cursor: 'pointer',
+            textAlign: 'center',
+            textDecoration: 'none',
+            transition: 'background-color 0.2s'
+          }} onMouseOver="this.style.backgroundColor='var(--accent-hover)'" onMouseOut="this.style.backgroundColor='transparent'" onClick={() => navigate('/roadmap')}>
+            All Tutorials ►
+          </button>
         </div>
 
-      </div>
+        {/* Quick Nav / Featured */}
+        <div style={{ marginTop: '3rem', paddingTop: '2rem', borderTop: '1px solid var(--border)' }}>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: 500, color: 'var(--text-main)', marginBottom: '1.5rem' }}>Start Learning</h2>
+          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'flex-start' }}>
+            <button style={{
+              padding: '0.75rem 1rem',
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border)',
+              borderRadius: '8px',
+              fontSize: '0.875rem',
+              color: 'var(--text-main)',
+              cursor: 'pointer',
+              transition: 'background-color 0.2s'
+            }} onMouseOver="this.style.backgroundColor='var(--accent)'" onMouseOut="this.style.backgroundColor='var(--bg-card)'" onClick={() => navigate('/roadmap')}>
+              Roadmap
+            </button>
+            <button style={{
+              padding: '0.75rem 1rem',
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border)',
+              borderRadius: '8px',
+              fontSize: '0.875rem',
+              color: 'var(--text-muted)',
+              cursor: 'pointer'
+            }}>Python</button>
+            <button style={{
+              padding: '0.75rem 1rem',
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border)',
+              borderRadius: '8px',
+              fontSize: '0.875rem',
+              color: 'var(--text-muted)',
+              cursor: 'pointer'
+            }}>JavaScript</button>
+            <button style={{
+              padding: '0.75rem 1rem',
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border)',
+              borderRadius: '8px',
+              fontSize: '0.875rem',
+              color: 'var(--text-muted)',
+              cursor: 'pointer'
+            }}>HTML/CSS</button>
+          </div>
+        </div>
+      </main>
     </div>
   );
 }
