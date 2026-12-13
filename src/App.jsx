@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { HashRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { HashRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import Home from './Home';
 import DevOpsRoadmap from './DevOpsRoadmap';
 import LessonEngine from './LessonEngine';
@@ -8,11 +8,10 @@ import { lessonsData } from './lessons';
 import Login from './Login';
 import ProfilePage from './ProfilePage';
 import CertificatesPage from './CertificatesPage';
+import Tutorials from './Tutorials';
 import { AuthProvider, useAuth } from './AuthContext';
 
 export default function App() {
-  const { user, login, logout } = useAuth();
-  const location = useLocation();
   const [darkMode, setDarkMode] = useState(() => {
     const saved = localStorage.getItem('devops_theme');
     return saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -40,6 +39,7 @@ export default function App() {
           <Route path="/lesson/:id" element={<LessonEngine lessonsData={lessonsData} />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/certificates" element={<CertificatesPage />} />
+          <Route path="/tutorials" element={<Tutorials />} />
         </Routes>
 
         {/* Dark Mode Toggle - fixed position, always visible */}

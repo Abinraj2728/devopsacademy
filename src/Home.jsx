@@ -31,7 +31,7 @@ export default function Home() {
         <h1 style={{ margin: 0, fontSize: '20px', color: '#38bdf8', cursor: 'pointer' }} onClick={() => navigate('/')}>DevOps Academy</h1>
         <div style={{ display: 'flex', gap: '15px', fontSize: '14px' }}>
           <span style={{ cursor: 'pointer', fontWeight: 'bold' }} onClick={() => navigate('/roadmap')}>Roadmap</span>
-          <span style={{ cursor: 'pointer', color: '#94a3b8' }}>Tutorials</span>
+          <span style={{ cursor: 'pointer', fontWeight: 'bold', color: '#38bdf8' }} onClick={() => navigate('/tutorials')}>Tutorials</span>
           <span style={{ cursor: 'pointer', color: '#94a3b8' }}>Exercises</span>
           <span style={{ cursor: 'pointer', color: '#94a3b8' }} onClick={() => navigate('/certificates')}>Certificates</span>
         </div>
