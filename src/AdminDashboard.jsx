@@ -64,6 +64,12 @@ export default function AdminDashboard() {
   const fetchDashboardData = async () => {
     setDataLoading(true);
 
+    if (!supabase) {
+      console.error('Supabase client not initialized');
+      setDataLoading(false);
+      return;
+    }
+
     const { data: usersData, error: usersError } = await supabase
       .from('profiles')
       .select('id, username, email, created_at', { count: 'exact' })

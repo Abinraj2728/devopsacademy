@@ -1,10 +1,15 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
 
-export const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+// Allow multiple variable name conventions
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_PUBLIC_SUPABASE_URL;
+const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-export const supabase = createClient(supabaseUrl, supabasePublishableKey);
+export { supabaseUrl, supabasePublishableKey };
+
+export const supabase = supabaseUrl && supabasePublishableKey
+  ? createClient(supabaseUrl, supabasePublishableKey)
+  : null;
 
 const AuthContextDefault = {
   isLoggedIn: false,
@@ -42,14 +47,21 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const restoreSession = async () => {
       const storedUser = localStorage.getItem('devops_user');
-      const { data: { session } } = await supabase.auth.getSession();
 
-      if (session && session.user) {
-        setIsLoggedIn(true);
-        setUser(session.user);
-        setUsername(session.user.user_metadata?.username || session.user.email.split('@')[0]);
-        fetchUserProfile(session.user.id);
-      } else if (storedUser) {
+      if (supabase) {
+        const { data: { session } } = await supabase.auth.getSession();
+
+        if (session && session.user) {
+          setIsLoggedIn(true);
+          setUser(session.user);
+          setUsername(session.user.user_metadata?.username || session.user.email.split('@')[0]);
+          fetchUserProfile(session.user.id);
+          setLoading(false);
+          return;
+        }
+      }
+
+      if (storedUser) {
         const userData = JSON.parse(storedUser);
         setIsLoggedIn(true);
         setUser(null);
@@ -58,34 +70,45 @@ export const AuthProvider = ({ children }) => {
         setUserProgress(userData.progress || {});
         setXp(userData.xp || 0);
         setTotalXP(userData.totalXP || userData.xp || 0);
+      } else {
+        setIsLoggedIn(true);
+        setUser(null);
+        setUsername('Guest');
+        setRole('student');
+        setUserProgress({});
+        setXp(0);
+        setTotalXP(0);
       }
       setLoading(false);
     };
 
     restoreSession();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session && session.user) {
-        setIsLoggedIn(true);
-        setUser(session.user);
-        setUsername(session.user.user_metadata?.username || session.user.email.split('@')[0]);
-        fetchUserProfile(session.user.id);
-      } else {
-        setIsLoggedIn(false);
-        setUser(null);
-        setUsername('');
-        setRole('');
-        setUserProgress({});
-        setXp(0);
-        setTotalXP(0);
-      }
-      setLoading(false);
-    });
+    if (supabase) {
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+        if (session && session.user) {
+          setIsLoggedIn(true);
+          setUser(session.user);
+          setUsername(session.user.user_metadata?.username || session.user.email.split('@')[0]);
+          fetchUserProfile(session.user.id);
+        } else {
+          setIsLoggedIn(false);
+          setUser(null);
+          setUsername('');
+          setRole('');
+          setUserProgress({});
+          setXp(0);
+          setTotalXP(0);
+        }
+        setLoading(false);
+      });
 
-    return () => subscription.unsubscribe();
+      return () => subscription.unsubscribe();
+    }
   }, []);
 
   const fetchUserProfile = async (userId) => {
+    if (!supabase) return;
     try {
       const { data, error } = await supabase
         .from('profiles')
@@ -105,7 +128,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const signUp = async (email, password, username) => {
-    if (!supabaseUrl) {
+    if (!supabaseUrl || !supabase) {
       localStorage.setItem('devops_user', JSON.stringify({
         username,
         email,
@@ -121,6 +144,7 @@ export const AuthProvider = ({ children }) => {
       setRole('student');
       setUserProgress({});
       setXp(0);
+      setTotalXP(0);
       return { data: { user: { email } }, error: null };
     }
 
@@ -156,7 +180,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (emailOrUsername, password) => {
     const useSupabase = import.meta.env.VITE_SUPABASE_URL && password;
 
-    if (!useSupabase) {
+    if (!useSupabase || !supabase) {
       const userData = JSON.parse(localStorage.getItem('devops_user') || 'null');
       if (userData) {
         setIsLoggedIn(true);
@@ -202,14 +226,14 @@ export const AuthProvider = ({ children }) => {
     setXp(0);
     setTotalXP(0);
     localStorage.removeItem('devops_user');
-    if (supabaseUrl) {
+    if (supabaseUrl && supabase) {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
     }
   };
 
   const resetPassword = async (email) => {
-    if (!supabaseUrl) {
+    if (!supabaseUrl || !supabase) {
       alert('Password reset requires a configured Supabase backend');
       return { error: null };
     }
@@ -230,7 +254,7 @@ export const AuthProvider = ({ children }) => {
       if (xpEarned > 0) {
         setXp(prevXp => prevXp + xpEarned);
 
-        if (supabaseUrl) {
+        if (supabaseUrl && supabase) {
           fetch(`/api/update-xp?lessonId=${lessonId}&xp=${xpEarned}`, { method: 'POST' })
             .catch(err => console.error('Could not update XP on server:', err));
         }
@@ -251,7 +275,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const updateProfile = async (updates) => {
-    if (!user) return;
+    if (!user || !supabase) return;
 
     const { error } = await supabase
       .from('profiles')
@@ -262,7 +286,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const enrollInCourse = async (courseId) => {
-    if (!user) return;
+    if (!user || !supabase) return;
 
     const { error } = await supabase
       .from('enrollments')
@@ -276,7 +300,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const completeLesson = async (lessonId, courseId) => {
-    if (!user) return;
+    if (!user || !supabase) return;
 
     const { error } = await supabase
       .from('lesson_progress')
